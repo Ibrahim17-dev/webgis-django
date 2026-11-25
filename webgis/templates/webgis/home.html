@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>WebGIS</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    >
+    <style>
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; }
+      body { font-family: system-ui, sans-serif; color: #172b3a; }
+      main { display: flex; flex-direction: column; width: 100%; height: 100%; }
+      header { flex: 0 0 auto; padding: 14px 20px; background: #fff; border-bottom: 1px solid #dce4e8; }
+      h1 { margin: 0; font-size: 1.15rem; }
+      #map { flex: 1 1 auto; min-height: 0; width: 100%; background: #e7eef0; }
+      .map-error { margin: 1rem; padding: 1rem; background: #fff; border-radius: .5rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>WebGIS</h1>
+        <a href="{% url 'petadua' %}" style="display:inline-block;margin-top:8px;color:#176b55;font-weight:600">Buka Peta Jabodetabek →</a>
+      </header>
+      <div id="map" role="application" aria-label="Peta WebGIS"></div>
+    </main>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      if (window.L) {
+        const map = L.map('map', { zoomControl: true }).setView([-6.2, 106.816666], 10);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          updateWhenIdle: true,
+          updateWhenZooming: false,
+          keepBuffer: 1,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+      } else {
+        document.getElementById('map').innerHTML = '<p class="map-error">Pustaka peta tidak dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman.</p>';
+      }
+    </script>
+  </body>
+</html>

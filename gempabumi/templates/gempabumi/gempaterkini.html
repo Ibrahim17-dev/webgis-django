@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>15 Gempa Terkini (M 5.0+) | WebGIS</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <style>
+      *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#18332f;background:#f3f7f5}
+      .page{min-height:100vh;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:14px clamp(16px,4vw,48px);background:#fff;border-bottom:1px solid #dce8e2}
+      .brand,.back{color:#176b55;text-decoration:none;font-weight:700}.intro{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:22px clamp(16px,4vw,48px) 12px}.eyebrow{margin:0 0 4px;color:#568071;font-size:.76rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}h1{margin:0;font-size:clamp(1.4rem,3vw,2rem);line-height:1.2;color:#173e34}.subtitle{margin:7px 0 0;color:#60766e;font-size:.92rem}
+      .reload{flex:none;border:0;border-radius:9px;padding:11px 16px;background:#176b55;color:#fff;font:inherit;font-weight:700;text-decoration:none}.reload:hover{background:#105640}.layout{display:grid;grid-template-columns:minmax(270px,350px) minmax(0,1fr);gap:16px;padding:10px clamp(16px,4vw,48px) 24px;flex:1;min-height:520px}.panel,.map-frame{background:#fff;border:1px solid #dce8e2;border-radius:14px;box-shadow:0 8px 28px #244d3b0c}.panel{display:flex;flex-direction:column;min-height:520px;overflow:hidden}.list-heading{padding:16px 18px 12px;border-bottom:1px solid #edf2ef}.list-heading h2{font-size:1rem;margin:0}.list-heading p{font-size:.84rem;color:#71847c;margin:4px 0 0}.quake-list{overflow:auto;padding:10px;display:grid;align-content:start;gap:7px}.quake-item{display:flex;align-items:flex-start;gap:11px;width:100%;border:1px solid #e0eae4;background:#fff;border-radius:10px;padding:10px;text-align:left;font:inherit;color:#294a3f;cursor:pointer;transition:background .15s,border-color .15s}.quake-item:hover,.quake-item:focus-visible{border-color:#4e9a78;background:#f5faf7;outline:none}.quake-item.active{border-color:#176b55;background:#eff8f2}.mag-badge{flex:none;min-width:53px;padding:6px 5px;border-radius:8px;text-align:center;background:#e9f2ed;color:#176b55;font-weight:800;font-size:.9rem}.mag-badge.high{background:#fde8e5;color:#b33b30}.mag-badge.medium{background:#fff1db;color:#a55a08}.quake-copy{min-width:0}.region{font-size:.87rem;font-weight:700;line-height:1.3}.meta{margin-top:4px;color:#708078;font-size:.76rem;line-height:1.45}.depth{font-weight:750}.depth.shallow{color:#c93d32}.depth.intermediate{color:#be6a08}.depth.deep{color:#25804d}.map-frame{position:relative;overflow:hidden;min-height:520px}#map{width:100%;height:100%;min-height:520px;background:#e8efec}.map-error{margin:12px;padding:14px;border-radius:9px;background:#fff4e7;color:#805215}.legend{background:#fff;padding:11px 13px;border-radius:9px;box-shadow:0 1px 8px #18332f24;color:#294a3f;font-size:.8rem;line-height:1.8}.legend strong{display:block;margin-bottom:2px}.legend-heading{margin-top:5px!important}.legend-row{white-space:nowrap}.magdot{display:inline-block;border-radius:50%;margin:0 7px 0 2px;vertical-align:middle;background:#176b55}.magdot.small{width:8px;height:8px}.magdot.medium{width:12px;height:12px}.magdot.large{width:16px;height:16px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.attribution{padding:0 clamp(16px,4vw,48px) 18px;color:#657970;font-size:.82rem}.attribution a{color:#176b55}
+      @media(max-width:800px){.layout{grid-template-columns:1fr;min-height:0}.panel{min-height:270px;max-height:42vh}.quake-list{grid-template-columns:repeat(2,minmax(0,1fr))}.map-frame,#map{min-height:55vh}.intro{align-items:flex-start}.attribution{padding-top:5px}}
+      @media(max-width:520px){.intro{flex-direction:column}.reload{align-self:stretch;text-align:center}.quake-list{grid-template-columns:1fr}.panel{max-height:38vh}.topbar{padding-top:12px;padding-bottom:12px}.back{font-size:.88rem}}
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <nav class="topbar" aria-label="Navigasi utama">
+        <a class="brand" href="{% url 'home' %}">WebGIS</a>
+        <a class="back" href="{% url 'home' %}">← Kembali ke Beranda</a>
+      </nav>
+      <header class="intro">
+        <div>
+          <p class="eyebrow">Praktikum Mandiri 2</p>
+          <h1>15 Gempa Terkini (M 5.0+)</h1>
+          <p class="subtitle">{{ earthquake_count }} gempa magnitudo 5.0 ke atas dari data terkini BMKG.</p>
+        </div>
+        <a class="reload" href="{% url 'gempabumi:gempaterkini' %}?refresh=1">↻ Muat Ulang</a>
+      </header>
+      <section class="layout" aria-label="Daftar dan peta gempa terkini">
+        <aside class="panel">
+          <div class="list-heading"><h2>Gempa terbaru</h2><p>Pilih gempa untuk memusatkan peta.</p></div>
+          {% if error %}<p class="map-error" role="alert">{{ error }}</p>{% endif %}
+          <div class="quake-list" id="quake-list" aria-label="Daftar gempa">
+            {% for quake in earthquakes %}
+            <button class="quake-item" type="button" data-quake="{{ forloop.counter0 }}" aria-label="Gempa magnitudo {{ quake.magnitude }} di {{ quake.region }}">
+              <span class="mag-badge {% if quake.magnitude >= 7 %}high{% elif quake.magnitude >= 6 %}medium{% endif %}">M {{ quake.magnitude|floatformat:1 }}</span>
+              <span class="quake-copy"><span class="region">{{ quake.region }}</span><span class="meta">{{ quake.date }} · {{ quake.time }}<br><span class="depth {% if quake.depth < 70 %}shallow{% elif quake.depth <= 300 %}intermediate{% else %}deep{% endif %}">{{ quake.depth|floatformat:0 }} km</span> kedalaman</span></span>
+            </button>
+            {% empty %}
+              {% if not error %}<p class="map-error">Belum ada data gempa untuk ditampilkan.</p>{% endif %}
+            {% endfor %}
+          </div>
+        </aside>
+        <div class="map-frame"><div id="map" role="application" aria-label="Peta Indonesia dengan lokasi gempa terkini"></div></div>
+      </section>
+      <footer class="attribution">Data gempa: <strong>BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)</strong>. Peta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
+    </main>
+    {{ earthquakes|json_script:"earthquake-data" }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+      (() => {
+        const mapElement = document.getElementById('map');
+        if (!window.L) {
+          mapElement.innerHTML = '<p class="map-error">Pustaka peta tidak dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman.</p>';
+          return;
+        }
+        const quakes = JSON.parse(document.getElementById('earthquake-data').textContent);
+        const map = L.map('map', {zoomControl:true, scrollWheelZoom:true}).setView([-2.5, 118], 4.5);
+        const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom:19, updateWhenIdle:true, updateWhenZooming:false, keepBuffer:1,
+          attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        const quakeLayer = L.layerGroup().addTo(map);
+        const markers = [];
+        const colorForDepth = depth => depth < 70 ? '#d94336' : depth <= 300 ? '#ed941e' : '#29945a';
+        const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+        quakes.forEach((quake, index) => {
+          const color = colorForDepth(quake.depth);
+          const radius = Math.max(7, Math.min(19, 5 + quake.magnitude * 1.6));
+          const popup = '<strong>' + escapeHtml(quake.region) + '</strong><br>Tanggal: ' + escapeHtml(quake.date) +
+            '<br>Jam: ' + escapeHtml(quake.time) + '<br>Magnitudo: M ' + Number(quake.magnitude).toFixed(1) +
+            '<br>Kedalaman: ' + Number(quake.depth).toFixed(0) + ' km';
+          const marker = L.circleMarker([Number(quake.latitude), Number(quake.longitude)], {
+            radius, color, fillColor:color, fillOpacity:.72, weight:2
+          }).bindPopup(popup).addTo(quakeLayer);
+          marker.on('click', () => setActive(index));
+          markers.push(marker);
+        });
+        L.control.layers({'OpenStreetMap':osm}, {'Marker gempa':quakeLayer}, {collapsed:true}).addTo(map);
+        L.control.scale({metric:true, imperial:false, position:'bottomleft'}).addTo(map);
+        const legend = L.control({position:'bottomright'});
+        legend.onAdd = () => {
+          const div = L.DomUtil.create('div','legend');
+          div.innerHTML = '<strong>Kedalaman gempa</strong><div class="legend-row"><span class="dot" style="background:#d94336"></span>Dangkal (&lt;70 km)</div><div class="legend-row"><span class="dot" style="background:#ed941e"></span>Menengah (70–300 km)</div><div class="legend-row"><span class="dot" style="background:#29945a"></span>Dalam (&gt;300 km)</div><strong class="legend-heading">Ukuran magnitudo</strong><div class="legend-row"><span class="magdot small"></span>M 5.0-5.9</div><div class="legend-row"><span class="magdot medium"></span>M 6.0-6.9</div><div class="legend-row"><span class="magdot large"></span>M 7.0+</div>';
+          return div;
+        };
+        legend.addTo(map);
+        function setActive(index) {
+          document.querySelectorAll('.quake-item').forEach((item, itemIndex) => item.classList.toggle('active', itemIndex === index));
+        }
+        document.getElementById('quake-list').addEventListener('click', event => {
+          const item = event.target.closest('.quake-item');
+          if (!item) return;
+          const index = Number(item.dataset.quake);
+          const marker = markers[index];
+          if (!marker) return;
+          setActive(index);
+          map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 6), {duration:.7});
+          marker.openPopup();
+        });
+        if (markers.length > 1) map.fitBounds(L.featureGroup(markers).getBounds(), {padding:[30,30], maxZoom:5});
+        else if (markers.length === 1) map.setView(markers[0].getLatLng(), 6);
+      })();
+    </script>
+  </body>
+</html>
